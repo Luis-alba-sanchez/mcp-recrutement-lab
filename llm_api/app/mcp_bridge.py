@@ -9,26 +9,23 @@ class McpBridge:
     def __init__(self, server_url: str | None = None):
         self.server_url = server_url or LlmApiConfig.MCP_SERVER_URL
 
-    async def list_openai_tools(self) -> list[dict[str, Any]]:
+    async def list_claude_tools(self) -> list[dict[str, Any]]:
         async with streamable_http_client(self.server_url) as (read_stream, write_stream, _):
             async with ClientSession(read_stream, write_stream) as session:
                 await session.initialize()
                 tools_result = await session.list_tools()
 
-        openai_tools: list[dict[str, Any]] = []
+        claude_tools: list[dict[str, Any]] = []
         for tool in tools_result.tools:
             schema = tool.inputSchema if isinstance(tool.inputSchema, dict) else {"type": "object", "properties": {}}
-            openai_tools.append(
+            claude_tools.append(
                 {
-                    "type": "function",
-                    "function": {
-                        "name": tool.name,
-                        "description": tool.description or "",
-                        "parameters": schema,
-                    },
+                    "name": tool.name,
+                    "description": tool.description or "",
+                    "input_schema": schema,
                 }
             )
-        return openai_tools
+        return claude_tools
 
     async def call_tool(self, name: str, raw_arguments: Any) -> str:
         if isinstance(raw_arguments, str):

@@ -1,6 +1,7 @@
+import json
 from typing import Any
 from .config import LlmApiConfig
-from .llm_client import VllmClient
+from .llm_client import ClaudeClient
 from .mcp_bridge import McpBridge
 
 
@@ -15,73 +16,65 @@ SYSTEM_PROMPT = (
 class RecruitmentAgent:
     def __init__(
         self,
-        llm_client: VllmClient | None = None,
+        llm_client: ClaudeClient | None = None,
         mcp_bridge: McpBridge | None = None,
         max_rounds: int | None = None,
     ):
-        self.llm = llm_client or VllmClient()
+        self.llm = llm_client or ClaudeClient()
         self.mcp = mcp_bridge or McpBridge()
         self.max_rounds = max_rounds if max_rounds is not None else LlmApiConfig.MAX_TOOL_ROUNDS
 
     async def run_messages(self, conversation_messages: list[dict[str, str]]) -> dict[str, Any]:
-        tools = await self.mcp.list_openai_tools()
-        sanitized: list[dict[str, Any]] = [{"role": "system", "content": SYSTEM_PROMPT}]
-        for msg in conversation_messages:
-            role = msg.get("role")
-            content = msg.get("content")
-            if role in ("user", "assistant") and isinstance(content, str) and content.strip():
-                sanitized.append({"role": role, "content": content})
+        tools = await self.mcp.list_claude_tools()
+        messages: list[dict[str, Any]] = [
+            {"role": msg["role"], "content": msg["content"]}
+            for msg in conversation_messages
+            if msg.get("role") in ("user", "assistant")
+            and isinstance(msg.get("content"), str)
+            and msg["content"].strip()
+        ]
+        while messages and messages[0]["role"] != "user":
+            messages.pop(0)
 
         executed_tools: list[dict[str, Any]] = []
 
         for _ in range(self.max_rounds):
-            completion = await self.llm.chat_completion(messages=sanitized, tools=tools)
-            choice = completion["choices"][0]
-            message = choice["message"]
-            tool_calls = message.get("tool_calls") or []
+            response = await self.llm.create_message(SYSTEM_PROMPT, messages, tools)
 
-            if not tool_calls:
-                return {
-                    "reply": message.get("content") or "",
-                    "tool_calls": executed_tools,
-                }
+            if response.stop_reason == "refusal":
+                return {"reply": "Le modèle a refusé de traiter cette demande.", "tool_calls": executed_tools}
 
-            sanitized.append(
-                {
-                    "role": "assistant",
-                    "content": message.get("content"),
-                    "tool_calls": tool_calls,
-                }
-            )
+            tool_uses = [block for block in response.content if block.type == "tool_use"]
+            if response.stop_reason != "tool_use" or not tool_uses:
+                return {"reply": self._text_of(response), "tool_calls": executed_tools}
 
-            for call in tool_calls:
-                call_id = call.get("id", "")
-                fn = call.get("function") or {}
-                fn_name = fn.get("name", "")
-                fn_args = fn.get("arguments", "{}")
+            messages.append({"role": "assistant", "content": response.content})
 
-                tool_output = await self.mcp.call_tool(fn_name, fn_args)
+            tool_results: list[dict[str, Any]] = []
+            for block in tool_uses:
+                tool_output = await self.mcp.call_tool(block.name, block.input)
                 executed_tools.append(
                     {
-                        "tool": fn_name,
-                        "arguments": fn_args,
+                        "tool": block.name,
+                        "arguments": json.dumps(block.input, ensure_ascii=False),
                         "result": tool_output,
                     }
                 )
-                sanitized.append(
+                tool_results.append(
                     {
-                        "role": "tool",
-                        "tool_call_id": call_id,
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
                         "content": tool_output,
                     }
                 )
+            messages.append({"role": "user", "content": tool_results})
 
-        final_completion = await self.llm.chat_completion(messages=sanitized, tools=None)
-        final_msg = final_completion["choices"][0]["message"]
-        return {
-            "reply": final_msg.get("content") or "",
-            "tool_calls": executed_tools,
-        }
+        final = await self.llm.create_message(SYSTEM_PROMPT, messages, tools, tool_choice={"type": "none"})
+        return {"reply": self._text_of(final), "tool_calls": executed_tools}
 
     async def run(self, prompt: str) -> dict[str, Any]:
         return await self.run_messages([{"role": "user", "content": prompt}])
+
+    @staticmethod
+    def _text_of(response: Any) -> str:
+        return "\n".join(block.text for block in response.content if block.type == "text").strip()

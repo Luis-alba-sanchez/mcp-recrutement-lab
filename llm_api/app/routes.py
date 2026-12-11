@@ -22,7 +22,7 @@ class MessagesChatRequest(BaseModel):
 
 @router.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "model": LlmApiConfig.VLLM_MODEL}
+    return {"status": "ok", "model": LlmApiConfig.ANTHROPIC_MODEL}
 
 
 @router.post("/chat")

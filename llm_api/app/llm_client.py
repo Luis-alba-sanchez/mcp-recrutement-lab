@@ -1,5 +1,5 @@
 from typing import Any
-import httpx
+import anthropic
 from .config import LlmApiConfig
 
 
@@ -7,46 +7,49 @@ class LlmClientError(Exception):
     pass
 
 
-class VllmClient:
+class ClaudeClient:
     def __init__(
         self,
-        base_url: str | None = None,
         model: str | None = None,
-        api_key: str | None = None,
+        effort: str | None = None,
+        max_tokens: int | None = None,
         timeout: float | None = None,
     ):
-        self.base_url = (base_url or LlmApiConfig.VLLM_BASE_URL).rstrip("/")
-        self.model = model or LlmApiConfig.VLLM_MODEL
-        self.api_key = api_key if api_key is not None else LlmApiConfig.VLLM_API_KEY
-        self.timeout = timeout if timeout is not None else LlmApiConfig.VLLM_TIMEOUT
+        self.model = model or LlmApiConfig.ANTHROPIC_MODEL
+        self.effort = effort or LlmApiConfig.ANTHROPIC_EFFORT
+        self.max_tokens = max_tokens or LlmApiConfig.ANTHROPIC_MAX_TOKENS
+        self.client = anthropic.AsyncAnthropic(
+            timeout=timeout if timeout is not None else LlmApiConfig.ANTHROPIC_TIMEOUT
+        )
 
-    async def chat_completion(
+    async def create_message(
         self,
+        system: str,
         messages: list[dict[str, Any]],
-        tools: list[dict[str, Any]] | None = None,
-        temperature: float = 0.2,
-    ) -> dict[str, Any]:
-        payload: dict[str, Any] = {
+        tools: list[dict[str, Any]],
+        tool_choice: dict[str, str] | None = None,
+    ):
+        params: dict[str, Any] = {
             "model": self.model,
+            "max_tokens": self.max_tokens,
+            "system": system,
             "messages": messages,
-            "temperature": temperature,
+            "tools": tools,
+            "output_config": {"effort": self.effort},
         }
-        if tools:
-            payload["tools"] = tools
-            payload["tool_choice"] = "auto"
+        if tool_choice:
+            params["tool_choice"] = tool_choice
+        if LlmApiConfig.ANTHROPIC_REFUSAL_FALLBACK:
+            params["betas"] = ["server-side-fallback-2026-07-01"]
+            params["fallbacks"] = "default"
 
-        headers = {"Content-Type": "application/json"}
-        if self.api_key:
-            headers["Authorization"] = f"Bearer {self.api_key}"
-
-        url = f"{self.base_url}/chat/completions"
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
-                response = await client.post(url, json=payload, headers=headers)
-        except httpx.HTTPError as exc:
-            raise LlmClientError(f"Erreur de connexion vers vLLM : {exc}") from exc
-
-        if not response.is_success:
-            raise LlmClientError(f"Erreur vLLM ({response.status_code}) : {response.text}")
-
-        return response.json()
+            return await self.client.beta.messages.create(**params)
+        except anthropic.AuthenticationError as exc:
+            raise LlmClientError("Clé API Anthropic absente ou invalide (ANTHROPIC_API_KEY)") from exc
+        except anthropic.RateLimitError as exc:
+            raise LlmClientError("Limite de débit Anthropic atteinte, réessaie dans un instant") from exc
+        except anthropic.APIStatusError as exc:
+            raise LlmClientError(f"Erreur API Claude ({exc.status_code}) : {exc.message}") from exc
+        except anthropic.APIConnectionError as exc:
+            raise LlmClientError(f"API Claude injoignable : {exc}") from exc

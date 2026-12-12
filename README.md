@@ -16,7 +16,7 @@ flowchart LR
 ```
 
 | Service | Rôle | Technologies |
-|---|---|---|
+| --- | --- | --- |
 | `postgres` | Stocke entreprises, offres d'emploi et entretiens | PostgreSQL 17 |
 | `api` | API REST CRUD sur la base | Flask, psycopg, gunicorn |
 | `mcp_server` | Expose l'API comme outils pour un agent (lister, créer, modifier, supprimer) | FastMCP (streamable HTTP) |
@@ -48,7 +48,7 @@ Tous les services doivent être `healthy`. L'interface est disponible sur http:/
 ## Configuration (`.env`)
 
 | Variable | Description |
-|---|---|
+| --- | --- |
 | `POSTGRES_DB` | Nom de la base |
 | `POSTGRES_USER` | Utilisateur PostgreSQL |
 | `POSTGRES_PASSWORD` | Mot de passe PostgreSQL |
@@ -78,7 +78,7 @@ curl -s -X POST http://localhost:5000/api/interviews -H "Content-Type: applicati
 Sous PowerShell, utiliser `curl.exe` au lieu de `curl`.
 
 | Ressource | Routes |
-|---|---|
+| --- | --- |
 | Entreprises | `GET/POST /api/companies`, `GET/PUT/PATCH/DELETE /api/companies/<id>` |
 | Offres d'emploi | `GET/POST /api/job-offers`, `GET/PUT/PATCH/DELETE /api/job-offers/<id>` |
 | Entretiens | `GET/POST /api/interviews`, `GET/PUT/PATCH/DELETE /api/interviews/<id>` |
@@ -102,7 +102,7 @@ python -m unittest mcp_server/tests/test_mcp.py
 ## Commandes utiles
 
 | Commande | Effet |
-|---|---|
+| --- | --- |
 | `docker compose ps` | État et santé des services |
 | `docker compose logs -f llm_api` | Suivre les logs d'un service |
 | `docker compose up -d --build api` | Reconstruire et relancer un seul service |

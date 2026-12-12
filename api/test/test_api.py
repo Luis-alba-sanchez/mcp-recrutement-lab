@@ -7,7 +7,13 @@ from urllib.request import Request, urlopen
 BASE_URL = "http://localhost:5000/api"
 
 
-def http_request(method: str, path: str, payload: dict | None = None, raw_body: str | None = None, headers: dict | None = None) -> tuple[int, dict | list | None]:
+def http_request(
+        method: str, 
+        path: str, 
+        payload: dict | None = None, 
+        raw_body: str | None = None, 
+        headers: dict | None = None
+    ) -> tuple[int, dict | list | None]:
     url = f"{BASE_URL}{path}"
     req_headers = {"Accept": "application/json"}
     if headers:

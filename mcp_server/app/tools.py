@@ -1,6 +1,8 @@
 import json
 from typing import Any
+
 from mcp.server.fastmcp import FastMCP
+
 from .api_client import ApiClientError, FlaskApiClient
 
 

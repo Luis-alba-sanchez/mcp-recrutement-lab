@@ -1,9 +1,9 @@
 import json
 from typing import Any
+
 from .config import LlmApiConfig
 from .llm_client import ClaudeClient
 from .mcp_bridge import McpBridge
-
 
 SYSTEM_PROMPT = (
     "Tu es un assistant de suivi de candidatures et d'entretiens. "

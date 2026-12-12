@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
+
 from .agent import RecruitmentAgent
 from .config import LlmApiConfig
 from .llm_client import LlmClientError

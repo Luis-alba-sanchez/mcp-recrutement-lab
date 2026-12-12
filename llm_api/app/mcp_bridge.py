@@ -1,7 +1,9 @@
 import json
 from typing import Any
+
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
+
 from .config import LlmApiConfig
 
 
@@ -32,7 +34,8 @@ class McpBridge:
             try:
                 arguments = json.loads(raw_arguments) if raw_arguments.strip() else {}
             except json.JSONDecodeError:
-                return json.dumps({"error": f"Arguments JSON invalides pour {name}: {raw_arguments}"}, ensure_ascii=False)
+                message = f"Arguments JSON invalides pour {name}: {raw_arguments}"
+                return json.dumps({"error": message}, ensure_ascii=False)
         elif isinstance(raw_arguments, dict):
             arguments = raw_arguments
         else:

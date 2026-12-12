@@ -7,8 +7,6 @@ class Config:
     DB_PASSWORD = os.getenv("POSTGRES_PASSWORD", "sdf")
     DB_HOST = os.getenv("POSTGRES_HOST", "localhost")
     DB_PORT = int(os.getenv("POSTGRES_PORT", "5432"))
-    FLASK_HOST = os.getenv("FLASK_HOST", "0.0.0.0")
-    FLASK_PORT = int(os.getenv("FLASK_PORT", "5000"))
 
     @classmethod
     def database_dsn(cls) -> str:

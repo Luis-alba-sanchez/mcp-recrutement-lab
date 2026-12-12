@@ -9,5 +9,3 @@ class LlmApiConfig:
     ANTHROPIC_REFUSAL_FALLBACK = os.getenv("ANTHROPIC_REFUSAL_FALLBACK", "true").lower() == "true"
     MCP_SERVER_URL = os.getenv("MCP_SERVER_URL", "http://localhost:8000/mcp")
     MAX_TOOL_ROUNDS = int(os.getenv("MAX_TOOL_ROUNDS", "8"))
-    LLM_API_HOST = os.getenv("LLM_API_HOST", "0.0.0.0")
-    LLM_API_PORT = int(os.getenv("LLM_API_PORT", "8002"))

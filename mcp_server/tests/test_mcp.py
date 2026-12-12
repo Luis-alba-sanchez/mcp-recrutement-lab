@@ -1,9 +1,9 @@
-from contextlib import asynccontextmanager
 import json
 import unittest
+from contextlib import asynccontextmanager
+
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
-
 
 MCP_URL = "http://localhost:8000/mcp"
 

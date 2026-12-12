@@ -1,4 +1,5 @@
 from mcp.server.fastmcp import FastMCP
+
 from .api_client import FlaskApiClient
 from .config import McpConfig
 from .tools import register_tools

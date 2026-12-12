@@ -1,6 +1,8 @@
 from datetime import datetime
 from typing import Any
+
 from psycopg import errors
+
 from .db import get_db_connection
 
 

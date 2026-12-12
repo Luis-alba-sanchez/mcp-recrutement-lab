@@ -3,7 +3,6 @@ import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-
 BASE_URL = "http://localhost:5000/api"
 
 

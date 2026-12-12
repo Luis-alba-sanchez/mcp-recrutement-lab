@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Instal ruff
+        run: pip install ruff
+
+      - name: Code analyser
+        run: ruff check .
+
+  integration-tests:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Create .env test file
+        run: cp .env.example .env
+
+      - name: Build images
+        run: docker compose build
+
+      - name: Start services
+        run: docker compose up -d --wait postgres api mcp_server
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install tests dependencies
+        run: pip install -r mcp_server/requirements.txt
+
+      - name: Tests Flask API
+        run: python -m unittest discover -s api/test -v
+
+      - name: Tests MCP server
+        run: python -m unittest discover -s mcp_server/tests -v
+
+      - name: Display logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop services
+        if: always()
+        run: docker compose down -v

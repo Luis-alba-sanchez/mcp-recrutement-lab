@@ -60,7 +60,7 @@ jobs:
  
   publish:
     runs-on: ubuntu-latest
-    needs: integration-tests
+    needs: [unit-tests, integration-tests]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
@@ -95,3 +95,22 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+        
+  unit-tests:
+    runs-on: ubuntu-latest
+    needs: lint
+    defaults:
+      run:
+        working-directory: llm_api
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Installer les dépendances de llm_api
+        run: pip install -r requirements.txt
+
+      - name: Tests unitaires de llm_api
+        run: python -m unittest discover -s tests -v

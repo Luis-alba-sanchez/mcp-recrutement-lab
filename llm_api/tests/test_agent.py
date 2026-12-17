@@ -48,9 +48,7 @@ class TestRecruitmentAgent(unittest.IsolatedAsyncioTestCase):
             second_call_messages[-1],
             {
                 "role": "user",
-                "content": [
-                    {"type": "tool_result", "tool_use_id": "toolu_1", "content": '[{"id": 1}, {"id": 2}]'}
-                ],
+                "content": [{"type": "tool_result", "tool_use_id": "toolu_1", "content": '[{"id": 1}, {"id": 2}]'}],
             },
         )
 

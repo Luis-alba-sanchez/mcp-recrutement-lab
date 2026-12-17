@@ -67,9 +67,7 @@ class FlaskApiClient:
         return self._request("PATCH", f"/companies/{company_id}", payload={"title": title})
 
     def update_company_description(self, company_id: int, description: str | None) -> Any:
-        return self._request(
-            "PATCH", f"/companies/{company_id}", payload={"description": description}
-        )
+        return self._request("PATCH", f"/companies/{company_id}", payload={"description": description})
 
     def delete_company(self, company_id: int) -> Any:
         return self._request("DELETE", f"/companies/{company_id}")
@@ -136,9 +134,7 @@ class FlaskApiClient:
         )
 
     def update_interview_contacts(self, interview_id: int, contacts: str) -> Any:
-        return self._request(
-            "PATCH", f"/interviews/{interview_id}", payload={"contacts": contacts}
-        )
+        return self._request("PATCH", f"/interviews/{interview_id}", payload={"contacts": contacts})
 
     def update_interview_type(self, interview_id: int, interview_type: str) -> Any:
         return self._request(
@@ -147,12 +143,8 @@ class FlaskApiClient:
             payload={"interview_type": interview_type},
         )
 
-    def update_interview_conclusion(
-        self, interview_id: int, conclusion: str | None
-    ) -> Any:
-        return self._request(
-            "PATCH", f"/interviews/{interview_id}", payload={"conclusion": conclusion}
-        )
+    def update_interview_conclusion(self, interview_id: int, conclusion: str | None) -> Any:
+        return self._request("PATCH", f"/interviews/{interview_id}", payload={"conclusion": conclusion})
 
     def delete_interview(self, interview_id: int) -> Any:
         return self._request("DELETE", f"/interviews/{interview_id}")

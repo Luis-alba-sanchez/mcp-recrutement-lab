@@ -108,9 +108,7 @@ def register_tools(mcp: FastMCP, client: FlaskApiClient) -> None:
         return _run(client.update_interview_type, interview_id, interview_type)
 
     @mcp.tool()
-    def update_interview_conclusion(
-        interview_id: int, conclusion: str | None
-    ) -> str:
+    def update_interview_conclusion(interview_id: int, conclusion: str | None) -> str:
         return _run(client.update_interview_conclusion, interview_id, conclusion)
 
     @mcp.tool()

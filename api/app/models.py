@@ -64,9 +64,7 @@ def _serialize_row(row: dict[str, Any]) -> dict[str, Any]:
 
 def list_companies() -> list[dict[str, Any]]:
     with get_db_connection() as conn:
-        rows = conn.execute(
-            "SELECT id, title, description, created_at FROM companies ORDER BY id ASC"
-        ).fetchall()
+        rows = conn.execute("SELECT id, title, description, created_at FROM companies ORDER BY id ASC").fetchall()
     return [_serialize_row(r) for r in rows]
 
 
@@ -98,16 +96,8 @@ def create_company(data: dict[str, Any]) -> dict[str, Any]:
 
 def update_company(company_id: int, data: dict[str, Any]) -> dict[str, Any]:
     current = get_company(company_id)
-    title = (
-        _require_non_empty_str(data, "title")
-        if "title" in data
-        else current["title"]
-    )
-    description = (
-        _optional_str(data, "description")
-        if "description" in data
-        else current["description"]
-    )
+    title = _require_non_empty_str(data, "title") if "title" in data else current["title"]
+    description = _optional_str(data, "description") if "description" in data else current["description"]
     with get_db_connection() as conn:
         row = conn.execute(
             """
@@ -129,9 +119,7 @@ def delete_company(company_id: int) -> None:
         with get_db_connection() as conn:
             conn.execute("DELETE FROM companies WHERE id = %s", (company_id,))
     except errors.ForeignKeyViolation as exc:
-        raise ConflictError(
-            "Suppression impossible : des fiches de poste sont rattachées à cette entreprise."
-        ) from exc
+        raise ConflictError("Suppression impossible : des fiches de poste sont rattachées à cette entreprise.") from exc
 
 
 def list_job_offers(company_id: int | None = None) -> list[dict[str, Any]]:
@@ -200,9 +188,7 @@ def update_job_offer(job_offer_id: int, data: dict[str, Any]) -> dict[str, Any]:
         get_company(cid)
         company_id = cid
     job_description = (
-        _require_non_empty_str(data, "job_description")
-        if "job_description" in data
-        else current["job_description"]
+        _require_non_empty_str(data, "job_description") if "job_description" in data else current["job_description"]
     )
     with get_db_connection() as conn:
         row = conn.execute(
@@ -225,9 +211,7 @@ def delete_job_offer(job_offer_id: int) -> None:
         with get_db_connection() as conn:
             conn.execute("DELETE FROM job_offers WHERE id = %s", (job_offer_id,))
     except errors.ForeignKeyViolation as exc:
-        raise ConflictError(
-            "Suppression impossible : des entretiens sont rattachés à cette fiche de poste."
-        ) from exc
+        raise ConflictError("Suppression impossible : des entretiens sont rattachés à cette fiche de poste.") from exc
 
 
 def list_interviews(job_offer_id: int | None = None) -> list[dict[str, Any]]:
@@ -315,21 +299,11 @@ def update_interview(interview_id: int, data: dict[str, Any]) -> dict[str, Any]:
         if "interview_date" in data
         else datetime.fromisoformat(current["interview_date"])
     )
-    contacts = (
-        _require_non_empty_str(data, "contacts")
-        if "contacts" in data
-        else current["contacts"]
-    )
+    contacts = _require_non_empty_str(data, "contacts") if "contacts" in data else current["contacts"]
     interview_type = (
-        _require_non_empty_str(data, "interview_type")
-        if "interview_type" in data
-        else current["interview_type"]
+        _require_non_empty_str(data, "interview_type") if "interview_type" in data else current["interview_type"]
     )
-    conclusion = (
-        _optional_str(data, "conclusion")
-        if "conclusion" in data
-        else current["conclusion"]
-    )
+    conclusion = _optional_str(data, "conclusion") if "conclusion" in data else current["conclusion"]
 
     with get_db_connection() as conn:
         row = conn.execute(

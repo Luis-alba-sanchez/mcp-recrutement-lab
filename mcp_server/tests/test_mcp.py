@@ -152,14 +152,10 @@ class TestMcpServer(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(iv2["step_order"], 2)
             self.assertEqual(iv2["conclusion"], "Tres bon echange")
 
-            blocked_company = await self._call(
-                session, "delete_company", {"company_id": company_id}
-            )
+            blocked_company = await self._call(session, "delete_company", {"company_id": company_id})
             self.assertIn("error", blocked_company)
 
-            blocked_offer = await self._call(
-                session, "delete_job_offer", {"job_offer_id": offer_id}
-            )
+            blocked_offer = await self._call(session, "delete_job_offer", {"job_offer_id": offer_id})
             self.assertIn("error", blocked_offer)
 
             await self._call(session, "delete_interview", {"interview_id": iv1["id"]})

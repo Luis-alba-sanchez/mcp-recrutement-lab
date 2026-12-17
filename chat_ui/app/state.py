@@ -62,9 +62,7 @@ def append_user_message(conv: dict[str, Any], content: str) -> None:
         conv["title"] = cleaned[:32] + ("..." if len(cleaned) > 32 else "")
 
 
-def append_assistant_message(
-    conv: dict[str, Any], content: str, tool_calls: list[dict[str, Any]]
-) -> None:
+def append_assistant_message(conv: dict[str, Any], content: str, tool_calls: list[dict[str, Any]]) -> None:
     conv["messages"].append(
         {
             "role": "assistant",

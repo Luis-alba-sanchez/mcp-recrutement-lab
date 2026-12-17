@@ -11,9 +11,5 @@ class Config:
     @classmethod
     def database_dsn(cls) -> str:
         return (
-            f"dbname={cls.DB_NAME} "
-            f"user={cls.DB_USER} "
-            f"password={cls.DB_PASSWORD} "
-            f"host={cls.DB_HOST} "
-            f"port={cls.DB_PORT}"
+            f"dbname={cls.DB_NAME} user={cls.DB_USER} password={cls.DB_PASSWORD} host={cls.DB_HOST} port={cls.DB_PORT}"
         )
